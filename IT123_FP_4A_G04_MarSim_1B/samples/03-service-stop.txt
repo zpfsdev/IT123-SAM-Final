@@ -1,0 +1,4 @@
+zsan@marsim-vm:~/IT123_FP_4A_G04_MarSim_1B$ sudo ./scripts/marsim-service.sh stop
+[marsim] nginx stopped.
+[marsim] Stopping MarSim (PID 3531) ...
+[marsim] MarSim stopped.

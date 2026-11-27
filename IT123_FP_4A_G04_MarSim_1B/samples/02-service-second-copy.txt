@@ -1,0 +1,3 @@
+zsan@marsim-vm:~/IT123_FP_4A_G04_MarSim_1B$ sudo ./scripts/marsim-service.sh start; echo "exit $?"
+[marsim] ERROR: MarSim is already running (PID 3531). Refusing to start a second copy.
+exit 1

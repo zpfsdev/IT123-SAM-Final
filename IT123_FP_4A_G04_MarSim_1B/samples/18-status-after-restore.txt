@@ -1,0 +1,17 @@
+zsan@marsim-vm:~/IT123_FP_4A_G04_MarSim_1B$ sudo ./scripts/marsim-status.sh; echo "exit $?"
+MarSim status - 2026-11-27 13:09:02 on marsim-vm
+------------------------------------------------------------
+Process     : RUNNING (PID 4473)
+Port        : 3000 (listening address 127.0.0.1, config says 3000)
+CPU use     : 12.0% (average since start)
+Memory use  : 2.4% of RAM, 95 MB resident
+Uptime      : 00:06
+CPU now     : 0.0% CPU, 2.5% MEM (from top)
+App check   : HTTP 200 from http://127.0.0.1:3000/ (000 = no answer)
+nginx       : running, HTTP 200 on port 80
+Maintenance : off
+------------------------------------------------------------
+Server load : 0.43 0.88 0.61 (1, 5, 15 min) on 2 CPU(s)
+Server RAM  : 523Mi used of 3.8Gi, 3.3Gi available
+Disk        : 22% used on /, 15G free
+exit 0

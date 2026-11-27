@@ -1,0 +1,249 @@
+.TH MARSIM-TOOLKIT 8 "November 2026" "Group 04 (BSIT 4A)" "MarSim Administration"
+.\" Manual page for the MarSim toolkit (IT 123 final project, Option 1B).
+.\" View it with: man ./marsim-toolkit.8
+.nh
+.ds AD l
+.ad l
+.SH NAME
+marsim-toolkit \- service lifecycle scripts for the MarSim simulator
+.SH SYNOPSIS
+.B marsim-install.sh
+[\-\-yes] SOURCE_DIR
+.br
+.B marsim-service.sh
+start|stop|restart [\-\-app\-only]
+.br
+.B marsim-status.sh
+[\-\-watch SECONDS]
+.br
+.B marsim-update.sh
+UPDATE.tar.gz
+.br
+.B marsim-pause.sh
+pause|resume|status
+.br
+.B marsim-maintenance.sh
+on [\-m MESSAGE] | off | status
+.PP
+Every script also accepts
+.BR \-\-help .
+All of them except \-\-help must be run as root, for example with
+.BR sudo .
+.SH DESCRIPTION
+The MarSim toolkit installs and controls MarSim on an Ubuntu Server 24.04
+machine. MarSim is a browser-based fire and collision response simulator built
+with Node.js (SvelteKit) and an SQLite database. It runs as the unprivileged
+account
+.B marsim
+and listens only on 127.0.0.1:3000. nginx listens on port 80 and passes
+requests to it. Together the six scripts install MarSim, start and stop it,
+check its status, update it with an automatic backup, pause the process with
+signals, and show a maintenance page. They are
+written for the server administrator who looks after MarSim for its learners
+and instructors. All six read their settings from
+.I /etc/marsim/marsim.conf
+and load shared functions from
+.IR marsim-common.sh ,
+which must stay in the same folder as the scripts.
+.SH COMMANDS
+.TP
+.B marsim-install.sh [\-\-yes] SOURCE_DIR
+Installs MarSim from SOURCE_DIR, a copy of the MarSim project folder (the one
+that holds package.json). First it checks the server: the Ubuntu version, a
+64-bit processor, the RAM and at least 3 GB of free disk. It installs nginx and
+the tools it needs with apt. When Node.js is missing or older than 22.18, it
+installs Node.js 24 in /usr/local. It creates the system account
+.B marsim
+and the application, data, log and backup folders with their owners and modes.
+It copies the application to /opt/marsim and writes the private settings file
+/opt/marsim/.env (mode 600) with a new random data key. Then it runs npm ci and
+npm run build, creates the SQLite database (mode 600) and writes the nginx
+site. Last, it starts MarSim and prints
+.B SUCCESS
+when port 80 answers with HTTP 200, or
+.B FAILURE
+otherwise. It asks for confirmation unless
+.B \-\-yes
+is given. Running it again keeps the existing settings, data key and database.
+.TP
+.B marsim-service.sh start|stop|restart [\-\-app\-only]
+.B start
+refuses to start a second copy when MarSim is already running. It removes a
+stale PID file and checks that port 3000 is free and that the database exists.
+Then it starts MarSim, waits until it answers, and starts nginx.
+.B stop
+works in reverse order. It stops nginx first, then sends SIGTERM to MarSim, and
+SIGKILL only if MarSim has not exited after 15 seconds.
+.B restart
+does both.
+.B \-\-app\-only
+starts or stops MarSim and leaves nginx alone.
+.TP
+.B marsim-status.sh [\-\-watch SECONDS]
+Reports whether MarSim is running, paused or stopped, and its PID. It shows the
+port the live process listens on (read with ss), its CPU and memory use (from
+ps and top) and its uptime. It also shows the HTTP answer from MarSim and from
+nginx, and whether maintenance mode is on. Last come the server load average,
+free memory (free) and disk space (df).
+.B \-\-watch
+repeats the report every SECONDS seconds until Ctrl+C.
+.TP
+.B marsim-update.sh UPDATE.tar.gz
+Applies an update package, a .tar.gz of files to place in /opt/marsim. The
+package must contain build/index.js and may contain drizzle/ (database
+migrations), static/ and scripts/. The script checks the package and the free
+disk space first. Then it turns maintenance mode on and stops MarSim. It backs
+up /opt/marsim and the database into
+\%/var/backups/marsim/marsim-backup-DATE-TIME.tar.gz and verifies the archive
+with gzip \-t and tar \-t. Next it unpacks the update, runs new migrations,
+starts MarSim and checks that port 80 answers with HTTP 200. When the check
+fails, it stops MarSim and leaves the maintenance page up. It saves the log
+errors to \%/var/backups/marsim/update-failure-DATE-TIME.txt and prints the exact
+command that restores the backup. It does not roll back by itself.
+.TP
+.B marsim-pause.sh pause|resume|status
+.B pause
+sends SIGSTOP (kill \-STOP) to the MarSim process and checks that its state is
+T (stopped). Nothing answers until it is resumed.
+.B resume
+sends SIGCONT (kill \-CONT) and checks that MarSim answers again.
+.B status
+says whether the process is running or paused. Pausing is different from
+maintenance mode. No page is shown, and requests wait until MarSim is resumed.
+.TP
+.B marsim-maintenance.sh on [\-m MESSAGE] | off | status
+.B on
+creates the flag file maintenance.on in \%/var/www/marsim-maintenance. While it
+exists, nginx answers every request with HTTP 503 and a page that says
+"MarSim is temporarily unavailable". The script then checks that the page is
+being served.
+.B \-m
+adds a line to the page, such as the expected end time.
+.B off
+removes the flag so users reach MarSim again.
+.B status
+reports the mode and the HTTP code users get. The server keeps answering the
+whole time and nginx needs no reload.
+.SH EXAMPLES
+Install from the copy of MarSim in the administrator's home folder:
+.PP
+.RS
+.B sudo ./marsim-install.sh ~/MarSim
+.RE
+.PP
+Stop and start MarSim and nginx, then check them:
+.PP
+.RS
+.B sudo ./marsim-service.sh stop
+.br
+.B sudo ./marsim-service.sh start
+.br
+.B sudo ./marsim-status.sh
+.RE
+.PP
+Watch MarSim every 5 seconds:
+.PP
+.RS
+.B sudo ./marsim-status.sh \-\-watch 5
+.RE
+.PP
+Build an update on the development copy and apply it:
+.PP
+.RS
+.B cd ~/MarSim && npm run build && tar \-czf ~/marsim-update.tar.gz build drizzle
+.br
+.B sudo ./marsim-update.sh ~/marsim-update.tar.gz
+.RE
+.PP
+Pause and resume the process:
+.PP
+.RS
+.B sudo ./marsim-pause.sh pause
+.br
+.B sudo ./marsim-pause.sh resume
+.RE
+.PP
+Show the maintenance page with a message, then remove it:
+.PP
+.RS
+.B sudo ./marsim-maintenance.sh on \-m """Back at 3:00 PM"""
+.br
+.B sudo ./marsim-maintenance.sh off
+.RE
+.SH FILES
+.TP
+.I /etc/marsim/marsim.conf
+Toolkit settings (owner root, mode 600). Created from marsim.conf.example on
+the first install. It holds no passwords or keys.
+.TP
+.I /opt/marsim
+The installed application (owner marsim, mode 750).
+.TP
+.I /opt/marsim/.env
+MarSim's private settings, including its data key MARSIM_DATA_KEY (owner
+marsim, mode 600). It is never included in backups. Keep a separate copy in
+a safe place, because data encrypted with the key cannot be read without it.
+.TP
+.I /var/lib/marsim/marsim.db
+The SQLite database (owner marsim, mode 600, folder mode 700).
+.TP
+.I /run/marsim/marsim.pid
+PID of the running MarSim process. It is cleared at every reboot.
+.TP
+.I /var/log/marsim/marsim.log
+Output of the MarSim process.
+.TP
+.I /var/log/marsim/toolkit.log
+One dated line for every start, stop, pause, update and maintenance change.
+.TP
+.I /var/log/marsim/install.log
+Output of apt, npm and the database migration during installation.
+.TP
+.I /var/backups/marsim/
+Backups made by marsim-update.sh (folder mode 700, files mode 600) and the
+update-failure reports.
+.TP
+.I /var/www/marsim-maintenance/
+The maintenance page maintenance.html and the flag file maintenance.on.
+.TP
+.I /etc/nginx/sites-available/marsim
+The nginx site written by marsim-install.sh.
+.TP
+.I /etc/logrotate.d/marsim
+Rotates the MarSim logs weekly and keeps eight weeks.
+.SH EXIT STATUS
+.TP
+.B 0
+Success. For marsim-status.sh, MarSim is running and answers.
+.TP
+.B 1
+Failure, with a message that says why. For example, the script was not run as
+root, a command, file or setting is missing, MarSim is already running
+(service start) or not running (pause), or MarSim does not answer. For
+marsim-status.sh, MarSim is not running. For marsim-update.sh, the update was
+applied but MarSim does not work, and the restore command has been printed.
+.TP
+.B 2
+Wrong usage, such as an unknown command or option, or a missing argument.
+.TP
+.B 3
+For marsim-status.sh, MarSim is running but does not answer (paused or hung).
+For marsim-update.sh, the update was refused before anything was changed
+(not an update package, or not enough free disk space).
+.SH AUTHORS
+BSIT 4A Group 4 (MarSim), Bicol University College of Science:
+Edgar Neil M. Bayoca, Rein Allen M. Capitulo, Lance Christopher T. Delos Reyes
+and Zsanleigh Peter F. Serra.
+.SH SEE ALSO
+.BR kill (1),
+.BR ps (1),
+.BR top (1),
+.BR ss (8),
+.BR free (1),
+.BR df (1),
+.BR tar (1),
+.BR gzip (1),
+.BR nginx (8),
+.BR setpriv (1),
+.BR useradd (8),
+.BR signal (7)

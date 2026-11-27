@@ -1,0 +1,36 @@
+# marsim.conf - settings for the MarSim toolkit (IT 123 final project, Option 1B)
+#
+# marsim-install.sh copies this file to /etc/marsim/marsim.conf with owner root
+# and mode 600. Every marsim-*.sh script reads that copy. Edit it with:
+#   sudo nano /etc/marsim/marsim.conf
+#
+# No passwords or keys go in this file. MarSim's own secret (MARSIM_DATA_KEY)
+# lives in $APP_DIR/.env, which only the marsim account can read.
+
+# Account that runs the application
+APP_USER=marsim
+
+# Where things live
+APP_DIR=/opt/marsim                  # installed application
+DATA_DIR=/var/lib/marsim             # database folder
+DB_FILE=/var/lib/marsim/marsim.db    # SQLite database file
+LOG_DIR=/var/log/marsim              # application and toolkit logs
+BACKUP_DIR=/var/backups/marsim       # backups made by marsim-update.sh
+RUN_DIR=/run/marsim                  # PID file (cleared at every reboot)
+MAINT_DIR=/var/www/marsim-maintenance  # maintenance page and its on/off flag
+
+# Network
+APP_PORT=3000                        # Node.js listens here, on 127.0.0.1 only
+WEB_PORT=80                          # nginx listens here for users
+# The address people type in their browser. With VirtualBox NAT and a port
+# forward from host port 8080 to guest port 80, this is http://localhost:8080.
+# MarSim accepts only https:// or a localhost http:// address here.
+ORIGIN=http://localhost:8080
+
+# Node.js
+NODE_MIN_VERSION=22.18               # oldest Node.js that runs MarSim
+NODE_VERSION=24.22.3                 # downloaded only when Node.js is missing or too old
+NODE_TARBALL=                        # optional: path to a node-v*-linux-x64.tar.xz you downloaded earlier
+
+# How long to wait for MarSim to answer after a start, in seconds
+START_TIMEOUT=60

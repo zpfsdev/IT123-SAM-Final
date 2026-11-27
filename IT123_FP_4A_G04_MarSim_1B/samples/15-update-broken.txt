@@ -1,0 +1,28 @@
+zsan@marsim-vm:~/IT123_FP_4A_G04_MarSim_1B$ sudo ./scripts/marsim-update.sh ~/marsim-update-broken.tar.gz; echo "exit $?"
+[marsim] [1/5] Checking the update package and disk space
+[marsim] Package OK: 2 entries, new migrations: no
+[marsim] Backup needs about 43 MB; 14911 MB free in /var/backups/marsim
+[marsim] [2/5] Showing the maintenance page and stopping MarSim
+[marsim] Stopping MarSim (PID 4296)
+[marsim] [3/5] Backing up /opt/marsim and /var/lib/marsim/marsim.db
+[marsim] Backup verified: /var/backups/marsim/marsim-backup-20261127-130837.tar.gz (21M)
+[marsim] [4/5] Applying /home/zsan/marsim-update-broken.tar.gz
+[marsim] [5/5] Starting MarSim and checking that it answers
+[marsim] WARNING: MarSim exited during start-up. Last lines of /var/log/marsim/marsim.log:
+Migration complete.
+Experimental password-only staff sign-in is active. TOTP enforcement is suspended.
+Listening on http://127.0.0.1:3000
+Experimental password-only staff sign-in is active. TOTP enforcement is suspended.
+MarSim startup failed: deliberately broken update for the IT 123 demo
+
+==================================================================
+ UPDATE FAILED: MarSim did not answer after the update
+ MarSim is stopped and users see the maintenance page.
+
+ Restore the backup by hand with this exact command:
+
+   sudo tar -xzf /var/backups/marsim/marsim-backup-20261127-130837.tar.gz -C / && sudo /home/zsan/IT123_FP_4A_G04_MarSim_1B/scripts/marsim-service.sh start --app-only && sudo /home/zsan/IT123_FP_4A_G04_MarSim_1B/scripts/marsim-maintenance.sh off
+
+ Details saved in /var/backups/marsim/update-failure-20261127-130837.txt
+==================================================================
+exit 1

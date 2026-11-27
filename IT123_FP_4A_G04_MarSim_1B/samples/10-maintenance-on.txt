@@ -1,0 +1,8 @@
+zsan@marsim-vm:~/IT123_FP_4A_G04_MarSim_1B$ sudo ./scripts/marsim-maintenance.sh on -m "Back at 3:00 PM"
+[marsim] Maintenance mode is ON. Users get HTTP 503 and the 'temporarily unavailable' page.
+[marsim] Message shown: Back at 3:00 PM
+
+zsan@marsim-vm:~/IT123_FP_4A_G04_MarSim_1B$ curl -si http://127.0.0.1/ | head -n 1; curl -s http://127.0.0.1/ | grep -i unavailable
+HTTP/1.1 503 Service Temporarily Unavailable
+<title>MarSim is temporarily unavailable</title>
+<h1>MarSim is temporarily unavailable</h1>

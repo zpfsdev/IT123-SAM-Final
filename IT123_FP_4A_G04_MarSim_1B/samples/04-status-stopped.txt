@@ -1,0 +1,12 @@
+zsan@marsim-vm:~/IT123_FP_4A_G04_MarSim_1B$ sudo ./scripts/marsim-status.sh; echo "exit $?"
+MarSim status - 2026-11-27 13:06:19 on marsim-vm
+------------------------------------------------------------
+Process     : NOT RUNNING
+App check   : HTTP 000 from http://127.0.0.1:3000/ (000 = no answer)
+nginx       : NOT RUNNING
+Maintenance : off
+------------------------------------------------------------
+Server load : 1.14 1.28 0.67 (1, 5, 15 min) on 2 CPU(s)
+Server RAM  : 515Mi used of 3.8Gi, 3.3Gi available
+Disk        : 22% used on /, 15G free
+exit 1

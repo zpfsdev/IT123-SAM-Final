@@ -1,0 +1,25 @@
+zsan@marsim-vm:~/IT123_FP_4A_G04_MarSim_1B$ sudo ./scripts/marsim-install.sh ~/MarSim
+[marsim] [1/9] Checking this server and the source folder
+[marsim] Virtualization: oracle
+[marsim] Processor: x86_64, RAM: 3915 MB, free disk on /: 16143 MB
+Install MarSim from /home/zsan/MarSim on this server? [y/N] y
+[marsim] [2/9] Settings file /etc/marsim/marsim.conf
+[marsim] Created /etc/marsim/marsim.conf from marsim.conf.example (mode 600).
+[marsim] [3/9] Installing nginx and other tools with apt, including python3, make and g++ for SQLite (details in /var/log/marsim/install.log)
+[marsim] Downloading Node.js 24.22.3
+[marsim] Installed Node.js v24.22.3 in /usr/local.
+[marsim] [4/9] Service account 'marsim' and folders
+[marsim] uid=999(marsim) gid=988(marsim) groups=988(marsim)
+[marsim] [5/9] Copying MarSim from /home/zsan/MarSim to /opt/marsim
+[marsim] Copied 729 files.
+[marsim] [6/9] Application settings /opt/marsim/.env
+[marsim] Created .env with a new random data key.
+[marsim] [7/9] Installing packages and building MarSim (a few minutes)
+[marsim] Creating or upgrading the database /var/lib/marsim/marsim.db
+[marsim] -rw------- marsim marsim /opt/marsim/.env
+[marsim] -rw------- marsim marsim /var/lib/marsim/marsim.db
+[marsim] [8/9] Configuring nginx in front of MarSim
+[marsim] [9/9] Starting MarSim and checking that it answers
+
+[marsim] SUCCESS: MarSim is installed and answering (HTTP 200 on port 80, PID 3531).
+[marsim] Open http://localhost:8080 in a browser. Check it any time with: sudo /home/zsan/IT123_FP_4A_G04_MarSim_1B/scripts/marsim-status.sh

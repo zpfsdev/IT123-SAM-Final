@@ -1,0 +1,14 @@
+zsan@marsim-vm:~/IT123_FP_4A_G04_MarSim_1B$ sudo ./scripts/marsim-update.sh ~/marsim-update-good.tar.gz; echo "exit $?"
+[marsim] [1/5] Checking the update package and disk space
+[marsim] Package OK: 1251 entries, new migrations: yes
+[marsim] Backup needs about 43 MB; 14932 MB free in /var/backups/marsim
+[marsim] [2/5] Showing the maintenance page and stopping MarSim
+[marsim] Stopping MarSim (PID 3770)
+[marsim] [3/5] Backing up /opt/marsim and /var/lib/marsim/marsim.db
+[marsim] Backup verified: /var/backups/marsim/marsim-backup-20261127-130817.tar.gz (21M)
+[marsim] [4/5] Applying /home/zsan/marsim-update-good.tar.gz
+[marsim] Running database migrations
+[marsim] [5/5] Starting MarSim and checking that it answers
+[marsim] UPDATE OK. MarSim (PID 4296) answers with HTTP 200.
+[marsim] Backup kept at /var/backups/marsim/marsim-backup-20261127-130817.tar.gz
+exit 0

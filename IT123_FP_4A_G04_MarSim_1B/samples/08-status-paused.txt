@@ -1,0 +1,17 @@
+zsan@marsim-vm:~/IT123_FP_4A_G04_MarSim_1B$ sudo ./scripts/marsim-status.sh; echo "exit $?"
+MarSim status - 2026-11-27 13:07:01 on marsim-vm
+------------------------------------------------------------
+Process     : PAUSED (PID 3770, stopped with SIGSTOP)
+Port        : 3000 (listening address 127.0.0.1, config says 3000)
+CPU use     : 3.7% (average since start)
+Memory use  : 2.5% of RAM, 98 MB resident
+Uptime      : 00:37
+CPU now     : 0.0% CPU, 2.5% MEM (from top)
+App check   : HTTP 000 from http://127.0.0.1:3000/ (000 = no answer)
+nginx       : running, HTTP 000 on port 80
+Maintenance : off
+------------------------------------------------------------
+Server load : 0.50 1.08 0.63 (1, 5, 15 min) on 2 CPU(s)
+Server RAM  : 545Mi used of 3.8Gi, 3.3Gi available
+Disk        : 22% used on /, 15G free
+exit 3

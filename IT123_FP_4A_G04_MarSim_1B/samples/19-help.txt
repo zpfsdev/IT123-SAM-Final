@@ -1,0 +1,113 @@
+zsan@marsim-vm:~/IT123_FP_4A_G04_MarSim_1B$ for s in scripts/marsim-*.sh; do echo "== $s --help"; $s --help; echo "exit $?"; done
+== scripts/marsim-common.sh --help
+exit 0
+== scripts/marsim-install.sh --help
+Usage: sudo marsim-install.sh [--yes] SOURCE_DIR
+
+Install MarSim from SOURCE_DIR (a copy of the MarSim project folder, the one
+with package.json) onto this server, then check that it answers.
+
+Options:
+  --yes    do not ask for confirmation
+  --help   show this help
+
+Example:
+  sudo marsim-install.sh /home/admin/MarSim
+
+Settings come from /etc/marsim/marsim.conf, created from marsim.conf.example
+on the first run. Exit status: 0 installed and answering, 1 failure,
+2 wrong usage.
+exit 0
+== scripts/marsim-maintenance.sh --help
+Usage: sudo marsim-maintenance.sh on [-m "MESSAGE"] | off | status
+
+Switch MarSim to a "temporarily unavailable" page and back.
+
+Commands:
+  on           show the maintenance page to every user (HTTP 503)
+  off          send users back to MarSim
+  status       say whether maintenance mode is on
+Options:
+  -m MESSAGE   extra line shown on the page, for example the expected end time
+  --help       show this help
+
+Examples:
+  sudo marsim-maintenance.sh on -m "Back at 3:00 PM"
+  sudo marsim-maintenance.sh off
+
+Exit status: 0 success, 1 failure, 2 wrong usage.
+exit 0
+== scripts/marsim-pause.sh --help
+Usage: sudo marsim-pause.sh pause|resume|status
+
+Suspend or resume the running MarSim process.
+
+Commands:
+  pause    send SIGSTOP (kill -STOP) so MarSim freezes and stops answering
+  resume   send SIGCONT (kill -CONT) so MarSim continues and answers again
+  status   say whether MarSim is running, paused or stopped
+Options:
+  --help   show this help
+
+Examples:
+  sudo marsim-pause.sh pause
+  sudo marsim-pause.sh resume
+
+Exit status: 0 success, 1 failure (for example MarSim not running), 2 wrong usage.
+exit 0
+== scripts/marsim-service.sh --help
+Usage: sudo marsim-service.sh COMMAND [--app-only]
+
+Start or stop MarSim and the services it depends on.
+
+Commands:
+  start       check the database, start MarSim, then start nginx
+  stop        stop nginx, then stop MarSim
+  restart     stop, then start
+Options:
+  --app-only  leave nginx alone and start or stop only MarSim
+  --help      show this help
+
+Examples:
+  sudo marsim-service.sh start
+  sudo marsim-service.sh stop --app-only
+
+Exit status: 0 success, 1 failure (including "already running"), 2 wrong usage.
+exit 0
+== scripts/marsim-status.sh --help
+Usage: sudo marsim-status.sh [--watch SECONDS]
+
+Report MarSim's status: process, port, CPU and memory use, web checks,
+and the server's load, memory and disk space.
+
+Options:
+  --watch SECONDS  repeat the report every SECONDS seconds (Ctrl+C to stop)
+  --help           show this help
+
+Examples:
+  sudo marsim-status.sh
+  sudo marsim-status.sh --watch 5
+
+Exit status: 0 running and answering, 1 not running,
+             2 wrong usage, 3 running but not answering (paused or hung).
+exit 0
+== scripts/marsim-update.sh --help
+Usage: sudo marsim-update.sh UPDATE.tar.gz
+
+Back up MarSim, apply an update package, then check MarSim still works.
+
+An update package is a .tar.gz of files to place inside the application
+folder. It must contain build/index.js (a new "npm run build" output) and may
+contain drizzle/ (new database migrations), static/ and scripts/.
+
+Options:
+  --help   show this help
+
+Example:
+  cd ~/MarSim && npm run build && tar -czf ~/marsim-update.tar.gz build drizzle
+  sudo marsim-update.sh ~/marsim-update.tar.gz
+
+Exit status: 0 update applied and MarSim answers, 1 update failed (restore
+command printed), 2 wrong usage, 3 refused before any change (bad package,
+not enough disk space).
+exit 0
